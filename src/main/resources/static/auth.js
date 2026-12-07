@@ -33,6 +33,7 @@ window.GranAuth = {
                 nav.innerHTML = `
                     <a href="/trails">Szlaki</a>
                     ${window.GranAuth.isAdmin() ? '<a href="/trails/new">Dodaj szlak</a>' : ""}
+                    ${window.GranAuth.isAdmin() ? '<a href="/admin/media">Moderacja</a>' : ""}
                     <span class="auth-user">${email} · ${role}</span>
                     <a href="/logout" data-logout>Wyloguj</a>
                 `;

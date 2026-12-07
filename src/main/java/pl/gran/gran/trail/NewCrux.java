@@ -8,5 +8,7 @@ public record NewCrux(
 		@NotBlank @Size(max = 200) String name,
 		@Min(1) Integer position,
 		@NotBlank @Size(max = 1000) String description,
-		@Size(max = 20) String youtubeId) {
+		@Size(max = 200) String youtubeId,
+		@Min(0) Integer youtubeStart,
+		@Min(0) Integer youtubeEnd) {
 }

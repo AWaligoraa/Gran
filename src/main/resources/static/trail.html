@@ -161,9 +161,20 @@
                     <textarea name="description" required maxlength="1000" rows="3" placeholder="Co jest trudne na tym odcinku"></textarea>
                 </label>
                 <label>
-                    YouTube ID
-                    <input name="youtubeId" maxlength="20" placeholder="np. dQw4w9WgXcQ">
+                    YouTube (ID albo link)
+                    <input name="youtubeId" maxlength="200" placeholder="np. dQw4w9WgXcQ albo cały link">
                 </label>
+                <div class="crux-times">
+                    <label>
+                        Start filmu (s)
+                        <input name="youtubeStart" type="number" min="0" step="1" placeholder="np. 720">
+                    </label>
+                    <label>
+                        Koniec filmu (s)
+                        <input name="youtubeEnd" type="number" min="0" step="1" placeholder="np. 750">
+                    </label>
+                </div>
+                <p class="muted">Zostaw start/koniec puste, jeśli ma grać od początku. Czas w sekundach (12:00 = 720).</p>
                 <div class="crux-form-actions">
                     <button type="submit">Zapisz crux</button>
                     <button type="button" id="crux-cancel" class="ghost" hidden>Anuluj edycję</button>
@@ -199,10 +210,14 @@
             const data = new FormData(form);
             const cruxId = String(data.get("cruxId") || "").trim();
             const positionRaw = String(data.get("position") || "").trim();
+            const startRaw = String(data.get("youtubeStart") || "").trim();
+            const endRaw = String(data.get("youtubeEnd") || "").trim();
             const body = {
                 name: String(data.get("name") || "").trim(),
                 description: String(data.get("description") || "").trim(),
                 youtubeId: String(data.get("youtubeId") || "").trim() || null,
+                youtubeStart: startRaw ? Number(startRaw) : null,
+                youtubeEnd: endRaw ? Number(endRaw) : null,
                 position: positionRaw ? Number(positionRaw) : null
             };
             const creating = !cruxId;
@@ -239,6 +254,8 @@
                 form.position.value = crux.position;
                 form.description.value = crux.description;
                 form.youtubeId.value = crux.youtubeId || "";
+                form.youtubeStart.value = crux.youtubeStart != null ? crux.youtubeStart : "";
+                form.youtubeEnd.value = crux.youtubeEnd != null ? crux.youtubeEnd : "";
                 title.textContent = "Edytuj crux";
                 cancel.hidden = false;
                 form.scrollIntoView({ behavior: "smooth", block: "nearest" });

@@ -35,12 +35,15 @@ public class CruxController {
 		Trail trail = trailRepository.findById(trailId)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 		int position = request.position() != null ? request.position() : nextPosition(trailId);
+		Clip clip = clipFrom(request);
 		return cruxRepository.save(new Crux(
 				trail,
 				request.name().trim(),
 				position,
 				request.description().trim(),
-				request.youtubeId()));
+				clip.youtubeId(),
+				clip.youtubeStart(),
+				clip.youtubeEnd()));
 	}
 
 	@PutMapping("/api/cruxes/{cruxId}")
@@ -48,11 +51,14 @@ public class CruxController {
 		Crux crux = cruxRepository.findById(cruxId)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 		int position = request.position() != null ? request.position() : crux.getPosition();
+		Clip clip = clipFrom(request);
 		crux.update(
 				request.name().trim(),
 				position,
 				request.description().trim(),
-				request.youtubeId());
+				clip.youtubeId(),
+				clip.youtubeStart(),
+				clip.youtubeEnd());
 		return cruxRepository.save(crux);
 	}
 
@@ -70,6 +76,27 @@ public class CruxController {
 				.mapToInt(Crux::getPosition)
 				.max()
 				.orElse(0) + 1;
+	}
+
+	private static Clip clipFrom(NewCrux request) {
+		String youtubeId;
+		try {
+			youtubeId = YoutubeIds.normalize(request.youtubeId());
+		} catch (IllegalArgumentException ex) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage());
+		}
+		Integer start = request.youtubeStart();
+		Integer end = request.youtubeEnd();
+		if (youtubeId == null) {
+			return new Clip(null, null, null);
+		}
+		if (start != null && end != null && end <= start) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Koniec musi być po starcie");
+		}
+		return new Clip(youtubeId, start, end);
+	}
+
+	private record Clip(String youtubeId, Integer youtubeStart, Integer youtubeEnd) {
 	}
 
 }
