@@ -38,6 +38,10 @@
             Start
             <input name="startPoint" required maxlength="200" placeholder="np. Zawrat">
         </label>
+        <label>
+            Opis
+            <textarea name="description" maxlength="2000" rows="5" placeholder="Charakter szlaku, trudności, na co uważać"></textarea>
+        </label>
         <div class="grid">
             <label>
                 Dystans w dwie strony (km)
@@ -73,6 +77,7 @@
         error.hidden = true;
         const data = new FormData(form);
         const mapUrl = String(data.get("mapUrl") || "").trim();
+        const description = String(data.get("description") || "").trim();
         const body = {
             name: String(data.get("name") || "").trim(),
             startPoint: String(data.get("startPoint") || "").trim(),
@@ -80,7 +85,8 @@
             technicalDifficulty: Number(data.get("technicalDifficulty")),
             exposure: Number(data.get("exposure")),
             condition: Number(data.get("condition")),
-            mapUrl: mapUrl || null
+            mapUrl: mapUrl || null,
+            description: description || null
         };
         fetch("/api/trails", {
             method: "POST",

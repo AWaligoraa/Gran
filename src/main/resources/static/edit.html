@@ -29,6 +29,10 @@
             Start
             <input name="startPoint" required maxlength="200">
         </label>
+        <label>
+            Opis
+            <textarea name="description" maxlength="2000" rows="5" placeholder="Charakter szlaku, trudności, na co uważać"></textarea>
+        </label>
         <div class="grid">
             <label>
                 Dystans w dwie strony (km)
@@ -74,6 +78,7 @@
             back.textContent = trail.name;
             form.elements.name.value = trail.name;
             form.elements.startPoint.value = trail.startPoint;
+            form.elements.description.value = trail.description || "";
             form.elements.distance.value = trail.distance;
             form.elements.technicalDifficulty.value = trail.technicalDifficulty;
             form.elements.exposure.value = trail.exposure;
@@ -90,6 +95,7 @@
         error.hidden = true;
         const data = new FormData(form);
         const mapUrl = String(data.get("mapUrl") || "").trim();
+        const description = String(data.get("description") || "").trim();
         fetch("/api/trails/" + id, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -100,7 +106,8 @@
                 technicalDifficulty: Number(data.get("technicalDifficulty")),
                 exposure: Number(data.get("exposure")),
                 condition: Number(data.get("condition")),
-                mapUrl: mapUrl || null
+                mapUrl: mapUrl || null,
+                description: description || null
             })
         })
             .then(function (response) {

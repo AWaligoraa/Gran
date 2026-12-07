@@ -11,6 +11,7 @@ public record TrailDetails(
 		double exposure,
 		double condition,
 		String mapUrl,
+		String description,
 		List<Crux> cruxes) {
 
 	static TrailDetails of(Trail trail, List<Crux> cruxes) {
@@ -23,6 +24,7 @@ public record TrailDetails(
 				trail.getExposure(),
 				trail.getCondition(),
 				trail.getMapUrl(),
+				trail.getDescription(),
 				cruxes);
 	}
 

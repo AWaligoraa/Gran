@@ -192,6 +192,10 @@ h2 {
     line-height: 1.5;
 }
 
+.trail-description {
+    white-space: pre-wrap;
+}
+
 .crux-list {
     list-style: none;
     margin: 0;

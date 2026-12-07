@@ -67,7 +67,9 @@
                 <div class="column">
                     <section>
                         <h2>Charakterystyka</h2>
-                        <p>Opis szlaku dojdzie razem z danymi. Na razie widać skale, listę cruxów i link do przebiegu.</p>
+                        ${trail.description
+                            ? `<p class="trail-description">${escapeHtml(trail.description)}</p>`
+                            : '<p class="muted">Brak opisu szlaku.</p>'}
                     </section>
                     <section>
                         <h2>Cruxy</h2>
