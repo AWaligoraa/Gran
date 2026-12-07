@@ -2,6 +2,7 @@ package pl.gran.gran.trail;
 
 import jakarta.persistence.*;
 
+
 @Table(name = "trail")
 @Entity
 public class Trail  {
@@ -18,21 +19,29 @@ public class Trail  {
 
     private String mapUrl;
 
+    @Column(length = 2000)
+    private String description;
+
     protected Trail() {
     }
 
     public Trail(String name, String startPoint, Double distance, double technicalDifficulty, double exposure, double condition) {
-        this(name, startPoint, distance, technicalDifficulty, exposure, condition, null);
+        this(name, startPoint, distance, technicalDifficulty, exposure, condition, null, null);
     }
 
     public Trail(String name, String startPoint, Double distance, double technicalDifficulty, double exposure, double condition, String mapUrl) {
+        this(name, startPoint, distance, technicalDifficulty, exposure, condition, mapUrl, null);
+    }
+
+    public Trail(String name, String startPoint, Double distance, double technicalDifficulty, double exposure, double condition, String mapUrl, String description) {
         this.name = name;
         this.startPoint = startPoint;
         this.distance = distance;
         this.technicalDifficulty = technicalDifficulty;
         this.exposure = exposure;
         this.condition = condition;
-        this.mapUrl = mapUrl;
+        this.mapUrl = blankToNull(mapUrl);
+        this.description = blankToNull(description);
     }
 
     public Long getId() {
@@ -67,13 +76,25 @@ public class Trail  {
         return mapUrl;
     }
 
-    public void update(String name, String startPoint, Double distance, double technicalDifficulty, double exposure, double condition, String mapUrl) {
+    public String getDescription() {
+        return description;
+    }
+
+    public void update(String name, String startPoint, Double distance, double technicalDifficulty, double exposure, double condition, String mapUrl, String description) {
         this.name = name;
         this.startPoint = startPoint;
         this.distance = distance;
         this.technicalDifficulty = technicalDifficulty;
         this.exposure = exposure;
         this.condition = condition;
-        this.mapUrl = mapUrl;
+        this.mapUrl = blankToNull(mapUrl);
+        this.description = blankToNull(description);
+    }
+
+    private static String blankToNull(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
     }
 }

@@ -13,5 +13,6 @@ public record NewTrail(
 		@DecimalMin("1.0") @DecimalMax("5.0") double technicalDifficulty,
 		@DecimalMin("1.0") @DecimalMax("5.0") double exposure,
 		@DecimalMin("1.0") @DecimalMax("5.0") double condition,
-		@Size(max = 300) String mapUrl) {
+		@Size(max = 300) String mapUrl,
+		@Size(max = 2000) String description) {
 }

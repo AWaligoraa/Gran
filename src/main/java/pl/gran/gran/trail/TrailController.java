@@ -50,10 +50,6 @@ public class TrailController {
     @PostMapping("/api/trails")
     @ResponseStatus(HttpStatus.CREATED)
     public Trail create(@Valid @RequestBody NewTrail request) {
-        String mapUrl = request.mapUrl();
-        if (mapUrl != null && mapUrl.isBlank()) {
-            mapUrl = null;
-        }
         return trailRepository.save(new Trail(
                 request.name(),
                 request.startPoint(),
@@ -61,17 +57,14 @@ public class TrailController {
                 request.technicalDifficulty(),
                 request.exposure(),
                 request.condition(),
-                mapUrl));
+                request.mapUrl(),
+                request.description()));
     }
 
     @PutMapping("/api/trails/{id}")
     public Trail update(@PathVariable Long id, @Valid @RequestBody NewTrail request) {
         Trail trail = trailRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        String mapUrl = request.mapUrl();
-        if (mapUrl != null && mapUrl.isBlank()) {
-            mapUrl = null;
-        }
         trail.update(
                 request.name(),
                 request.startPoint(),
@@ -79,7 +72,8 @@ public class TrailController {
                 request.technicalDifficulty(),
                 request.exposure(),
                 request.condition(),
-                mapUrl);
+                request.mapUrl(),
+                request.description());
         return trailRepository.save(trail);
     }
 
