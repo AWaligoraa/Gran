@@ -38,21 +38,25 @@
             }
             return response.json();
         }),
+        fetch("/api/cruxes/" + cruxId + "/media").then(function (response) {
+            return response.ok ? response.json() : [];
+        }),
         window.GranAuth.ready
     ])
         .then(function (results) {
             const crux = results[0];
+            const media = results[1];
             return fetch("/api/trails/" + crux.trail.id)
                 .then(function (response) {
                     return response.ok ? response.json() : { cruxes: [] };
                 })
                 .then(function (trail) {
-                    showCrux(crux, trail.cruxes || []);
+                    showCrux(crux, trail.cruxes || [], media);
                 });
         })
         .catch(showMissing);
 
-    function showCrux(crux, cruxes) {
+    function showCrux(crux, cruxes, media) {
         document.title = crux.name;
         crumbName.textContent = crux.name;
         back.href = "/trails/" + crux.trail.id;
@@ -61,24 +65,21 @@
         const adminActions = window.GranAuth.isAdmin()
             ? `<p class="actions">
                 <a class="edit-trail" href="/trails/${crux.trail.id}">Edytuj na stronie szlaku</a>
+                <a class="edit-trail" href="/admin/media">Moderacja</a>
                 <button id="delete-crux" class="delete-trail" type="button">Usuń crux</button>
                </p>`
             : "";
         card.innerHTML = `
-            <div class="photo" aria-hidden="true">
-                <svg viewBox="0 0 640 280" preserveAspectRatio="xMidYMax slice">
-                    <rect width="640" height="280" fill="#d5e0da"/>
-                    <path d="M0 190 L120 90 L200 140 L300 50 L410 130 L500 80 L640 150 L640 280 L0 280 Z" fill="#315246"/>
-                    <path d="M0 230 L160 170 L280 210 L420 160 L540 200 L640 170 L640 280 L0 280 Z" fill="#1d332b"/>
-                </svg>
-                <p>Zdjęcie odcinka</p>
-            </div>
             <p class="eyebrow">Odcinek ${crux.position}</p>
             <h1>${escapeHtml(crux.name)}</h1>
             <p class="where">Na szlaku ${escapeHtml(crux.trail.name)}</p>
             ${adminActions}
             <p class="description">${escapeHtml(crux.description)}</p>
-            ${videoHtml(crux.youtubeId)}
+            <section class="media-section">
+                <h2>Zdjęcia i filmy z przejścia</h2>
+                ${mediaGallery(media, crux)}
+                ${contributeForm()}
+            </section>
             <div class="neighbors">
                 ${neighborLink(neighbors.previous, "Poprzedni crux", true)}
                 ${neighborLink(neighbors.next, "Następny crux", false)}
@@ -105,6 +106,155 @@
                     });
             });
         }
+        bindContributeForm();
+    }
+
+    const CRUX_PHOTOS = {
+        6: "/images/crux-drabinka.webp"
+    };
+
+    function mediaGallery(media, crux) {
+        const items = [];
+        const stock = CRUX_PHOTOS[Number(crux.id)];
+        if (stock) {
+            items.push({ photoUrl: stock, caption: null, youtubeId: null });
+        }
+        (media || []).forEach(function (item) {
+            items.push(item);
+        });
+        if (items.length === 0) {
+            return '<p class="muted">Możesz dodać zdjęcie albo film z przejścia — po akceptacji admina pojawi się tutaj.</p>';
+        }
+        return `<div class="media-grid">${items.map(function (item) {
+            const caption = item.caption ? `<p>${escapeHtml(item.caption)}</p>` : "";
+            const photo = item.photoUrl
+                ? `<img src="${escapeHtml(item.photoUrl)}" alt="">`
+                : "";
+            const video = videoHtml(item.youtubeId, item.youtubeStart, item.youtubeEnd);
+            return `
+                <figure class="media-card">
+                    ${photo}
+                    ${caption}
+                    ${video}
+                </figure>
+            `;
+        }).join("")}</div>`;
+    }
+
+    function contributeForm() {
+        if (!window.GranAuth.isLoggedIn()) {
+            return `<p class="muted">Żeby dodać zdjęcie lub film, <a href="/login">zaloguj się</a>.</p>`;
+        }
+        const admin = window.GranAuth.isAdmin();
+        return `
+            <form id="media-form" class="media-form">
+                <h3>Dodaj zdjęcie / film</h3>
+                <p class="muted">${admin
+                    ? "Wystarczy zdjęcie albo YouTube (albo oba). Przy filmie możesz podać start i koniec w sekundach. Jako admin publikujesz od razu."
+                    : "Wystarczy zdjęcie albo YouTube (albo oba). Przy filmie możesz podać start i koniec w sekundach. Po wysłaniu czeka na akceptację admina."}</p>
+                <p id="media-error" class="error" hidden></p>
+                <p id="media-ok" class="ok" hidden>${admin
+                    ? "Dodane — widać od razu na stronie."
+                    : "Dzięki — zgłoszenie poszło do moderacji."}</p>
+                <label>
+                    Zdjęcie trudnego momentu (opcjonalnie)
+                    <input name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+                </label>
+                <label>
+                    Krótki opis (opcjonalnie)
+                    <input name="caption" maxlength="500" placeholder="np. drabinka przed Kozią Przełęczą">
+                </label>
+                <label>
+                    YouTube (ID albo link, opcjonalnie)
+                    <input name="youtubeId" maxlength="200" placeholder="np. dQw4w9WgXcQ albo cały link">
+                </label>
+                <div class="media-times">
+                    <label>
+                        Start (s)
+                        <input name="youtubeStart" type="number" min="0" step="1" placeholder="np. 720">
+                    </label>
+                    <label>
+                        Koniec (s)
+                        <input name="youtubeEnd" type="number" min="0" step="1" placeholder="np. 750">
+                    </label>
+                </div>
+                <button type="submit">${admin ? "Dodaj" : "Wyślij do moderacji"}</button>
+            </form>
+        `;
+    }
+
+    function bindContributeForm() {
+        const form = document.querySelector("#media-form");
+        if (!form) {
+            return;
+        }
+        const error = document.querySelector("#media-error");
+        const ok = document.querySelector("#media-ok");
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            error.hidden = true;
+            ok.hidden = true;
+            const data = new FormData(form);
+            const photo = data.get("photo");
+            const hasPhoto = photo && photo.size > 0;
+            const hasYoutube = String(data.get("youtubeId") || "").trim().length > 0;
+            if (!hasPhoto && !hasYoutube) {
+                error.textContent = "Dodaj zdjęcie albo link do YouTube.";
+                error.hidden = false;
+                return;
+            }
+            if (!hasPhoto) {
+                data.delete("photo");
+            }
+            const startRaw = String(data.get("youtubeStart") || "").trim();
+            const endRaw = String(data.get("youtubeEnd") || "").trim();
+            if (!startRaw) {
+                data.delete("youtubeStart");
+            }
+            if (!endRaw) {
+                data.delete("youtubeEnd");
+            }
+            fetch("/api/cruxes/" + cruxId + "/media", {
+                method: "POST",
+                credentials: "same-origin",
+                body: data
+            })
+                .then(function (response) {
+                    if (response.status === 401) {
+                        throw new Error("Zaloguj się, żeby dodać materiał.");
+                    }
+                    if (!response.ok) {
+                        return response.text().then(function () {
+                            throw new Error("Nie udało się wysłać. Zdjęcie JPG/PNG/WEBP max 5 MB, albo poprawny YouTube.");
+                        });
+                    }
+                    form.reset();
+                    if (window.GranAuth.isAdmin()) {
+                        location.reload();
+                        return;
+                    }
+                    ok.hidden = false;
+                })
+                .catch(function (err) {
+                    error.textContent = err.message;
+                    error.hidden = false;
+                });
+        });
+    }
+
+    function videoHtml(youtubeId, start, end) {
+        if (!/^[A-Za-z0-9_-]{6,20}$/.test(youtubeId || "")) {
+            return "";
+        }
+        const params = [];
+        if (start != null && start !== "") {
+            params.push("start=" + Number(start));
+        }
+        if (end != null && end !== "") {
+            params.push("end=" + Number(end));
+        }
+        const query = params.length ? "?" + params.join("&") : "";
+        return `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${youtubeId}${query}" title="Przejście odcinka" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`;
     }
 
     function findNeighbors(cruxes, id) {
@@ -133,13 +283,6 @@
         document.title = "Nie ma takiego cruxa";
         crumbName.textContent = "Brak cruxa";
         card.innerHTML = '<p class="empty">Nie ma cruxa o tym numerze.</p>';
-    }
-
-    function videoHtml(youtubeId) {
-        if (!/^[A-Za-z0-9_-]{6,20}$/.test(youtubeId || "")) {
-            return "";
-        }
-        return `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${youtubeId}" title="Przejście odcinka" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`;
     }
 
     function escapeHtml(value) {

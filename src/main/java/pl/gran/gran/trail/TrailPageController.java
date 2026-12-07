@@ -44,4 +44,9 @@ public class TrailPageController {
 	public String crux() {
 		return "forward:/crux.html";
 	}
+
+	@GetMapping("/admin/media")
+	public String adminMedia() {
+		return "forward:/admin-media.html";
+	}
 }

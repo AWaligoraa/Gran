@@ -277,6 +277,18 @@ h2 {
     font: inherit;
 }
 
+.crux-times {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.crux-form .muted {
+    margin: 0 0 12px;
+    color: #5c6762;
+    font-size: 0.9rem;
+}
+
 .crux-form-actions {
     display: flex;
     gap: 12px;

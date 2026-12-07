@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Moderacja zdjęć — Grań</title>
+    <link rel="stylesheet" href="/admin-media.css">
+</head>
+<body>
+<header class="top">
+    <a class="brand" href="/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 L9 8 L13 13 L16 9 L21 18 Z"/></svg>
+        Grań
+    </a>
+    <nav data-auth-nav>
+        <a href="/trails">Szlaki</a>
+    </nav>
+</header>
+<main>
+    <p class="crumb"><a href="/trails">Szlaki</a> / Moderacja</p>
+    <h1>Zdjęcia i filmy do akceptacji</h1>
+    <p class="lead">Userzy wrzucają zdjęcie trudnego momentu (opcjonalnie YouTube). Tu zatwierdzasz albo odrzucasz.</p>
+    <p id="status" class="muted">Wczytywanie…</p>
+    <div id="queue" class="queue"></div>
+</main>
+<script src="/auth.js"></script>
+<script>
+    const queue = document.querySelector("#queue");
+    const status = document.querySelector("#status");
+
+    window.GranAuth.ready.then(function () {
+        if (!window.GranAuth.isAdmin()) {
+            status.textContent = "Tylko admin może moderować.";
+            return;
+        }
+        loadPending();
+    });
+
+    function loadPending() {
+        fetch("/api/admin/crux-media/pending", { credentials: "same-origin" })
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error("failed");
+                }
+                return response.json();
+            })
+            .then(function (items) {
+                if (!items.length) {
+                    status.textContent = "Brak zgłoszeń do przeglądu.";
+                    queue.innerHTML = "";
+                    return;
+                }
+                status.textContent = items.length + " do akceptacji";
+                queue.innerHTML = items.map(cardHtml).join("");
+                queue.querySelectorAll("[data-approve]").forEach(function (button) {
+                    button.addEventListener("click", function () {
+                        review(button.getAttribute("data-approve"), "approve");
+                    });
+                });
+                queue.querySelectorAll("[data-reject]").forEach(function (button) {
+                    button.addEventListener("click", function () {
+                        review(button.getAttribute("data-reject"), "reject");
+                    });
+                });
+            })
+            .catch(function () {
+                status.textContent = "Nie udało się wczytać kolejki.";
+            });
+    }
+
+    function cardHtml(item) {
+        const caption = item.caption ? `<p>${escapeHtml(item.caption)}</p>` : "";
+        const photo = item.photoUrl
+            ? `<img src="${escapeHtml(item.photoUrl)}" alt="">`
+            : `<div class="no-photo">Bez zdjęcia</div>`;
+        const video = item.youtubeId
+            ? `<p class="meta">YouTube: <a href="https://youtu.be/${escapeHtml(item.youtubeId)}${item.youtubeStart != null ? "?t=" + item.youtubeStart : ""}" target="_blank" rel="noopener">fragment</a></p>`
+            : "<p class=\"meta\">Bez filmu</p>";
+        return `
+            <article class="item">
+                ${photo}
+                <div>
+                    <h2><a href="/cruxes/${item.cruxId}">${escapeHtml(item.cruxName)}</a></h2>
+                    <p class="meta">Od ${escapeHtml(item.submittedBy)}</p>
+                    ${caption}
+                    ${video}
+                    <div class="actions">
+                        <button type="button" data-approve="${item.id}">Akceptuj</button>
+                        <button type="button" class="ghost" data-reject="${item.id}">Odrzuć</button>
+                    </div>
+                </div>
+            </article>
+        `;
+    }
+
+    function review(id, action) {
+        fetch("/api/admin/crux-media/" + id + "/" + action, {
+            method: "POST",
+            credentials: "same-origin"
+        })
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error("failed");
+                }
+                loadPending();
+            })
+            .catch(function () {
+                window.alert("Nie udało się zapisać decyzji.");
+            });
+    }
+
+    function escapeHtml(value) {
+        return String(value)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;");
+    }
+</script>
+</body>
+</html>

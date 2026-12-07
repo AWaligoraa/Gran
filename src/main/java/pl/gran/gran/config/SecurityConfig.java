@@ -49,10 +49,13 @@ public class SecurityConfig {
 								"/photos.js",
 								"/auth.js",
 								"/images/**",
+								"/uploads/**",
+								"/admin-media.html",
+								"/admin-media.css",
 								"/api/me",
 								"/api/auth/register")
 						.permitAll()
-						.requestMatchers("/trails/new", "/trails/*/edit", "/add.html", "/edit.html")
+						.requestMatchers("/trails/new", "/trails/*/edit", "/add.html", "/edit.html", "/admin/media")
 						.hasRole("ADMIN")
 						.requestMatchers(HttpMethod.POST, "/api/trails").hasRole("ADMIN")
 						.requestMatchers(HttpMethod.PUT, "/api/trails/*").hasRole("ADMIN")
@@ -60,6 +63,8 @@ public class SecurityConfig {
 						.requestMatchers(HttpMethod.POST, "/api/trails/*/cruxes").hasRole("ADMIN")
 						.requestMatchers(HttpMethod.PUT, "/api/cruxes/*").hasRole("ADMIN")
 						.requestMatchers(HttpMethod.DELETE, "/api/cruxes/*").hasRole("ADMIN")
+						.requestMatchers("/api/admin/**").hasRole("ADMIN")
+						.requestMatchers(HttpMethod.POST, "/api/cruxes/*/media").authenticated()
 						.requestMatchers(HttpMethod.GET, "/trails", "/trails/", "/trails/*", "/cruxes/**")
 						.permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/trails", "/api/trails/*", "/api/cruxes/**")

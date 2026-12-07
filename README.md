@@ -47,6 +47,7 @@ Registration (`/register`) creates a `USER` account.
 - Distance is **round-trip** (or a loop) from the parking / real start (e.g. Palenica, Kuźnice), not just the final ridge segment
 - Trail variants share one hero photo when they lead to the same destination
 - Admin can manage trails and cruxes from the UI
+- Logged-in users can submit a crux photo (optional YouTube clip with start/end); admin approves at `/admin/media`
 - Session login via Spring Security
 
 ## API (summary)
@@ -69,6 +70,10 @@ Registration (`/register`) creates a `USER` account.
 - `POST /api/trails/{id}/cruxes` — create crux
 - `PUT /api/cruxes/{id}` — update crux
 - `DELETE /api/cruxes/{id}` — delete crux
+- `GET /api/cruxes/{id}/media` — approved photos/clips
+- `POST /api/cruxes/{id}/media` — submit photo (+ optional YouTube) as authenticated user
+- `GET /api/admin/crux-media/pending` — moderation queue
+- `POST /api/admin/crux-media/{id}/approve|reject` — moderation actions
 
 ## Database
 
@@ -80,8 +85,11 @@ Schema and seeds come from Flyway (`src/main/resources/db/migration`):
 - `V4`–`V5` — `map_url`
 - `V6` — `app_user` (`USER` / `ADMIN`)
 - `V7` — more trails and parking-based variants (round-trip distances)
+- `V8` — `crux_media` (user photo/video submissions + moderation)
 
 Do not edit applied migrations — add a new `Vn` instead.
+
+Uploaded files are stored under `uploads/` (gitignored) and served at `/uploads/**`.
 
 ## Layout
 
