@@ -1,0 +1,30 @@
+[
+  {
+    "n": "1/5",
+    "name": "Palenica Białczańska",
+    "lat": 49.254544,
+    "lon": 20.102976,
+    "ele": 984
+  },
+  {
+    "n": 2,
+    "name": "Wodogrzmoty Mickiewicza",
+    "lat": 49.236965,
+    "lon": 20.091049,
+    "ele": 1098
+  },
+  {
+    "n": 3,
+    "name": "Siklawa",
+    "lat": 49.213636,
+    "lon": 20.048461,
+    "ele": 1674
+  },
+  {
+    "n": 4,
+    "name": "Dolina Pięciu Stawów",
+    "lat": 49.214268,
+    "lon": 20.04944,
+    "ele": 1657
+  }
+]

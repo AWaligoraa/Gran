@@ -1,0 +1,20 @@
+---
+description: When adding GPX maps, elevation profiles, and waypoints for trails
+alwaysApply: true
+---
+
+# GPX trail maps
+
+When importing a GPX for a trail:
+
+1. Save track as `src/main/resources/static/gpx/{trailId}.gpx`.
+2. Seed/update `elevation_profile` (downsampled distance/elevation points).
+3. Create `src/main/resources/static/gpx/{trailId}-waypoints.json` with numbered key places.
+
+## Waypoints must include endpoints
+
+- Always include the **start**.
+- Always include the **destination** (peak/pass/shelter — usually max elevation or named goal).
+- If the GPX is a **round trip** (start ≈ end): add the **return to start** and merge start/end into one marker like `1/N` (same pattern as Szpiglasowa Palenica `1/7`).
+- If the GPX is **one-way**: the last waypoint must be at the track end (label destination or `Koniec`).
+- Do not leave out-and-back routes ending only at the peak with no return/end marker.

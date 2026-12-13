@@ -1,0 +1,30 @@
+[
+  {
+    "n": "1/5",
+    "name": "Palenica Białczańska",
+    "lat": 49.254544,
+    "lon": 20.102976,
+    "ele": 984
+  },
+  {
+    "n": 2,
+    "name": "Morskie Oko",
+    "lat": 49.201055,
+    "lon": 20.071158,
+    "ele": 1397
+  },
+  {
+    "n": 3,
+    "name": "Czarny Staw pod Rysami",
+    "lat": 49.190134,
+    "lon": 20.073588,
+    "ele": 1588
+  },
+  {
+    "n": 4,
+    "name": "Mięguszowiecka Przełęcz pod Chłopkiem",
+    "lat": 49.1836,
+    "lon": 20.06529,
+    "ele": 2307
+  }
+]

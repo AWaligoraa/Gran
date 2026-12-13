@@ -1,0 +1,23 @@
+[
+  {
+    "n": "1/4",
+    "name": "Palenica Białczańska",
+    "lat": 49.254544,
+    "lon": 20.102976,
+    "ele": 984
+  },
+  {
+    "n": 2,
+    "name": "Wodogrzmoty Mickiewicza",
+    "lat": 49.236965,
+    "lon": 20.091049,
+    "ele": 1098
+  },
+  {
+    "n": 3,
+    "name": "Morskie Oko",
+    "lat": 49.201182,
+    "lon": 20.070832,
+    "ele": 1399
+  }
+]

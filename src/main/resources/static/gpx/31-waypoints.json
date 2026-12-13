@@ -1,0 +1,30 @@
+[
+  {
+    "n": 1,
+    "name": "Morskie Oko",
+    "lat": 49.201711,
+    "lon": 20.070711,
+    "ele": 1402
+  },
+  {
+    "n": 2,
+    "name": "Dolina za Mnichem",
+    "lat": 49.19708,
+    "lon": 20.053517,
+    "ele": 1792
+  },
+  {
+    "n": 3,
+    "name": "Wrota Chałubińskiego",
+    "lat": 49.19399,
+    "lon": 20.048849,
+    "ele": 1809
+  },
+  {
+    "n": 4,
+    "name": "Morskie Oko",
+    "lat": 49.254544,
+    "lon": 20.102976,
+    "ele": 984
+  }
+]

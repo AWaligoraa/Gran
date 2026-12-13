@@ -1,0 +1,30 @@
+[
+  {
+    "n": 1,
+    "name": "Siwa Polana",
+    "lat": 49.27053,
+    "lon": 19.819227,
+    "ele": 967
+  },
+  {
+    "n": 2,
+    "name": "Polana Chochołowska",
+    "lat": 49.238486,
+    "lon": 19.800248,
+    "ele": 1100
+  },
+  {
+    "n": 3,
+    "name": "Schronisko Chochołowskie",
+    "lat": 49.236914,
+    "lon": 19.795323,
+    "ele": 1103
+  },
+  {
+    "n": 4,
+    "name": "Siwa Polana",
+    "lat": 49.276658,
+    "lon": 19.831387,
+    "ele": 944
+  }
+]

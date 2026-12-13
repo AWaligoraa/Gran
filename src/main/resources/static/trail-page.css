@@ -337,6 +337,59 @@ h2 {
     text-decoration: none;
 }
 
+.trail-map {
+    width: 100%;
+    height: 340px;
+    margin-top: 4px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #d5e0da;
+}
+
+.map-panel .muted {
+    margin: 10px 0 0;
+}
+
+.leaflet-container {
+    font: inherit;
+}
+
+.trail-waypoint {
+    border: 0;
+    background: transparent;
+}
+
+.trail-waypoint-dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 6px;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: #1b4332;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.trail-waypoint-label {
+    position: absolute;
+    left: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #1a2420;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 650;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
 .button:hover {
     background: #143528;
 }
@@ -345,6 +398,29 @@ h2 {
     display: block;
     width: 100%;
     height: auto;
+}
+
+.profile-meta {
+    margin: 0 0 10px;
+    color: #5c6762;
+    font-size: 0.92rem;
+}
+
+.profile-grid {
+    stroke: #e4dfd6;
+    stroke-width: 1;
+}
+
+.profile-tick,
+.profile-axis,
+.profile-peak {
+    fill: #5c6762;
+    font-size: 11px;
+}
+
+.profile-peak {
+    fill: #1b4332;
+    font-weight: 700;
 }
 
 .profile-labels {
@@ -366,6 +442,17 @@ h2 {
 
 .profile-labels span:nth-child(2) {
     left: 54.7%;
+}
+
+.profile-labels-real span:nth-child(1) {
+    left: 8%;
+    transform: none;
+}
+
+.profile-labels-real span:nth-child(2) {
+    left: auto;
+    right: 0;
+    transform: none;
 }
 
 .empty {

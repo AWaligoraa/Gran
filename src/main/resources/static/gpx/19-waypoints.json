@@ -1,0 +1,30 @@
+[
+  {
+    "n": "1/5",
+    "name": "Dolina Strążyska",
+    "lat": 49.278708,
+    "lon": 19.93862,
+    "ele": 904
+  },
+  {
+    "n": 2,
+    "name": "Polana Strążyska",
+    "lat": 49.262102,
+    "lon": 19.926892,
+    "ele": 1072
+  },
+  {
+    "n": 3,
+    "name": "Przełęcz w Grzybowcu",
+    "lat": 49.257694,
+    "lon": 19.916587,
+    "ele": 1351
+  },
+  {
+    "n": 4,
+    "name": "Giewont",
+    "lat": 49.251005,
+    "lon": 19.934084,
+    "ele": 1894
+  }
+]

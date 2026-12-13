@@ -1,0 +1,23 @@
+[
+  {
+    "n": "1/4",
+    "name": "Wierch Poroniec",
+    "lat": 49.284493,
+    "lon": 20.112893,
+    "ele": 1105
+  },
+  {
+    "n": 2,
+    "name": "Rusinowa Polana",
+    "lat": 49.267981,
+    "lon": 20.096322,
+    "ele": 1208
+  },
+  {
+    "n": 3,
+    "name": "Gęsia Szyja",
+    "lat": 49.259582,
+    "lon": 20.079155,
+    "ele": 1442
+  }
+]

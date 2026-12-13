@@ -1,0 +1,44 @@
+[
+  {
+    "n": "1/7",
+    "name": "Palenica Białczańska",
+    "lat": 49.254544,
+    "lon": 20.102976,
+    "ele": 984
+  },
+  {
+    "n": 2,
+    "name": "Wodogrzmoty Mickiewicza",
+    "lat": 49.236441,
+    "lon": 20.090353,
+    "ele": 1103
+  },
+  {
+    "n": 3,
+    "name": "Wodospad Siklawa",
+    "lat": 49.212372,
+    "lon": 20.042302,
+    "ele": 1666
+  },
+  {
+    "n": 4,
+    "name": "Dolina Pięciu Stawów",
+    "lat": 49.20906,
+    "lon": 20.030492,
+    "ele": 1728
+  },
+  {
+    "n": 5,
+    "name": "Szpiglasowa Przełęcz",
+    "lat": 49.198048,
+    "lon": 20.042297,
+    "ele": 2112
+  },
+  {
+    "n": 6,
+    "name": "Morskie Oko",
+    "lat": 49.201182,
+    "lon": 20.070832,
+    "ele": 1399
+  }
+]

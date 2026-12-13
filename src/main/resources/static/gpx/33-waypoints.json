@@ -1,0 +1,23 @@
+[
+  {
+    "n": "1/4",
+    "name": "Palenica Białczańska",
+    "lat": 49.254578,
+    "lon": 20.102919,
+    "ele": 986
+  },
+  {
+    "n": 2,
+    "name": "Rusinowa Polana",
+    "lat": 49.262857,
+    "lon": 20.09029,
+    "ele": 1210
+  },
+  {
+    "n": 3,
+    "name": "Gęsia Szyja",
+    "lat": 49.259582,
+    "lon": 20.079155,
+    "ele": 1442
+  }
+]

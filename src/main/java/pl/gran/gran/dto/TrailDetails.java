@@ -13,11 +13,11 @@ public record TrailDetails(
 		double technicalDifficulty,
 		double exposure,
 		double condition,
-		String mapUrl,
 		String description,
+		List<ElevationPoint> elevationProfile,
 		List<Crux> cruxes) {
 
-	public static TrailDetails of(Trail trail, List<Crux> cruxes) {
+	public static TrailDetails of(Trail trail, List<Crux> cruxes, List<ElevationPoint> elevationProfile) {
 		return new TrailDetails(
 				trail.getId(),
 				trail.getName(),
@@ -26,8 +26,8 @@ public record TrailDetails(
 				trail.getTechnicalDifficulty(),
 				trail.getExposure(),
 				trail.getCondition(),
-				trail.getMapUrl(),
 				trail.getDescription(),
+				elevationProfile,
 				cruxes);
 	}
 

@@ -1,0 +1,30 @@
+[
+  {
+    "n": "1/5",
+    "name": "Palenica Białczańska",
+    "lat": 49.254544,
+    "lon": 20.102976,
+    "ele": 984
+  },
+  {
+    "n": 2,
+    "name": "Morskie Oko",
+    "lat": 49.201055,
+    "lon": 20.071158,
+    "ele": 1397
+  },
+  {
+    "n": 3,
+    "name": "Czarny Staw pod Rysami",
+    "lat": 49.190738,
+    "lon": 20.074771,
+    "ele": 1583
+  },
+  {
+    "n": 4,
+    "name": "Rysy",
+    "lat": 49.179579,
+    "lon": 20.088033,
+    "ele": 2496
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "n": "1/4",
+    "name": "Palenica Białczańska",
+    "lat": 49.254544,
+    "lon": 20.102976,
+    "ele": 984
+  },
+  {
+    "n": 2,
+    "name": "Dolina Pięciu Stawów",
+    "lat": 49.216807,
+    "lon": 20.047772,
+    "ele": 1455
+  },
+  {
+    "n": 3,
+    "name": "Zawrat",
+    "lat": 49.219084,
+    "lon": 20.016974,
+    "ele": 2143
+  }
+]

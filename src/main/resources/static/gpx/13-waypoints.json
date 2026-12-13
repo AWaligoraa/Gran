@@ -1,0 +1,30 @@
+[
+  {
+    "n": "1/5",
+    "name": "Palenica Białczańska",
+    "lat": 49.254544,
+    "lon": 20.102976,
+    "ele": 984
+  },
+  {
+    "n": 2,
+    "name": "Dolina Pięciu Stawów",
+    "lat": 49.213568,
+    "lon": 20.05008,
+    "ele": 1669
+  },
+  {
+    "n": 3,
+    "name": "Świstówka",
+    "lat": 49.213754,
+    "lon": 20.059403,
+    "ele": 1829
+  },
+  {
+    "n": 4,
+    "name": "Morskie Oko",
+    "lat": 49.201182,
+    "lon": 20.070832,
+    "ele": 1399
+  }
+]

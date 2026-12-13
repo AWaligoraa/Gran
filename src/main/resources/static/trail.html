@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Szlak</title>
     <link rel="stylesheet" href="/trail-page.css">
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
 </head>
 <body>
 <header class="top">
@@ -25,6 +26,7 @@
     </article>
 </main>
 <script src="/auth.js"></script>
+<script src="/vendor/leaflet/leaflet.js"></script>
 <script>
     const card = document.querySelector("#card");
     const crumbName = document.querySelector("#crumb-name");
@@ -78,23 +80,14 @@
                     </section>
                 </div>
                 <div class="column">
-                    <section class="panel">
+                    <section class="panel map-panel">
                         <h2>Przebieg na mapie</h2>
-                        <p>Trasa otwiera się na mapie turystycznej.</p>
-                        ${mapLink(trail.mapUrl)}
+                        <div id="trail-map" class="trail-map" role="region" aria-label="Mapa przebiegu szlaku"></div>
+                        <p id="trail-map-status" class="muted">Wczytywanie mapy…</p>
                     </section>
                     <section class="panel">
                         <h2>Profil wysokości</h2>
-                        <svg class="profile" viewBox="0 0 640 180" role="img" aria-label="Przykładowy profil wysokości">
-                            <path d="M16 140 L110 124 L190 96 L270 112 L350 48 L450 78 L530 120 L624 108 L624 156 L16 156 Z" fill="#d7e3dc"/>
-                            <path d="M16 140 L110 124 L190 96 L270 112 L350 48 L450 78 L530 120 L624 108" fill="none" stroke="#1b4332" stroke-width="3"/>
-                            <circle cx="110" cy="124" r="5" fill="#1b4332"/>
-                            <circle cx="350" cy="48" r="5" fill="#1b4332"/>
-                        </svg>
-                        <div class="profile-labels">
-                            <span>${escapeHtml(trail.startPoint)}</span>
-                            <span>Grań</span>
-                        </div>
+                        ${elevationProfileHtml(trail)}
                     </section>
                 </div>
             </div>
@@ -104,6 +97,7 @@
             deleteButton.addEventListener("click", deleteTrail);
         }
         bindCruxAdmin(trail);
+        bindTrailMap(trail);
     }
 
     function deleteTrail() {
@@ -288,11 +282,198 @@
         });
     }
 
-    function mapLink(url) {
-        if (!url) {
-            return '<p class="muted">Ten szlak nie ma jeszcze linku do mapy.</p>';
+    function elevationProfileHtml(trail) {
+        const pts = (trail.elevationProfile || []).map(function (point) {
+            return {
+                d: Number(point.d != null ? point.d : point.distanceKm),
+                e: Number(point.e != null ? point.e : point.elevationM)
+            };
+        }).filter(function (point) {
+            return Number.isFinite(point.d) && Number.isFinite(point.e);
+        });
+        if (!pts.length) {
+            return '<p class="muted">Brak profilu wysokości dla tego szlaku.</p>';
         }
-        return `<a class="button" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Zobacz przebieg na mapie</a>`;
+
+        const width = 640;
+        const height = 200;
+        const padL = 44;
+        const padR = 16;
+        const padT = 18;
+        const padB = 36;
+        const maxD = pts[pts.length - 1].d || 1;
+        let minE = pts[0].e;
+        let maxE = pts[0].e;
+        let peak = pts[0];
+        pts.forEach(function (point) {
+            if (point.e < minE) {
+                minE = point.e;
+            }
+            if (point.e > maxE) {
+                maxE = point.e;
+                peak = point;
+            }
+        });
+        const spanE = Math.max(maxE - minE, 1);
+        const xOf = function (d) {
+            return padL + (d / maxD) * (width - padL - padR);
+        };
+        const yOf = function (e) {
+            return padT + (1 - (e - minE) / spanE) * (height - padT - padB);
+        };
+        const line = pts.map(function (point, index) {
+            return (index === 0 ? "M" : "L") + xOf(point.d).toFixed(1) + " " + yOf(point.e).toFixed(1);
+        }).join(" ");
+        const area = line
+            + " L" + xOf(maxD).toFixed(1) + " " + (height - padB)
+            + " L" + xOf(0).toFixed(1) + " " + (height - padB)
+            + " Z";
+        const yTicks = [minE, Math.round((minE + maxE) / 2), maxE];
+        const tickSvg = yTicks.map(function (tick) {
+            const y = yOf(tick);
+            return `<line class="profile-grid" x1="${padL}" y1="${y.toFixed(1)}" x2="${width - padR}" y2="${y.toFixed(1)}"/>`
+                + `<text class="profile-tick" x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end">${tick} m</text>`;
+        }).join("");
+
+        return `
+            <p class="profile-meta">${formatNumber(maxD)} km · ${minE}–${maxE} m n.p.m. · szczyt ~${formatNumber(peak.d)} km</p>
+            <svg class="profile" viewBox="0 0 ${width} ${height}" role="img" aria-label="Profil wysokości szlaku">
+                ${tickSvg}
+                <path d="${area}" fill="#d7e3dc"></path>
+                <path d="${line}" fill="none" stroke="#1b4332" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></path>
+                <circle cx="${xOf(peak.d).toFixed(1)}" cy="${yOf(peak.e).toFixed(1)}" r="5" fill="#1b4332"></circle>
+                <text class="profile-peak" x="${xOf(peak.d).toFixed(1)}" y="${(yOf(peak.e) - 10).toFixed(1)}" text-anchor="middle">${maxE} m</text>
+                <text class="profile-axis" x="${padL}" y="${height - 8}">0 km</text>
+                <text class="profile-axis" x="${width - padR}" y="${height - 8}" text-anchor="end">${formatNumber(maxD)} km</text>
+            </svg>
+            <div class="profile-labels profile-labels-real">
+                <span>${escapeHtml(trail.startPoint || "Start")}</span>
+                <span>Powrót</span>
+            </div>
+        `;
+    }
+
+    function bindTrailMap(trail) {
+        const mapEl = document.querySelector("#trail-map");
+        const status = document.querySelector("#trail-map-status");
+        if (!mapEl) {
+            return;
+        }
+        if (typeof L === "undefined") {
+            if (status) {
+                status.textContent = "Nie udało się wczytać biblioteki mapy.";
+            }
+            return;
+        }
+
+        fetch("/gpx/" + trail.id + ".gpx")
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error("missing");
+                }
+                return response.text();
+            })
+            .then(function (gpxText) {
+                const latLngs = parseGpxTrack(gpxText);
+                if (!latLngs.length) {
+                    throw new Error("empty");
+                }
+                if (status) {
+                    status.hidden = true;
+                }
+
+                const map = L.map(mapEl, { scrollWheelZoom: false });
+                const satellite = L.tileLayer(
+                    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                    {
+                        maxZoom: 19,
+                        attribution: "Kafelki &copy; Esri"
+                    }
+                );
+                const streets = L.tileLayer(
+                    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                    {
+                        maxZoom: 19,
+                        attribution: "&copy; OpenStreetMap"
+                    }
+                );
+                satellite.addTo(map);
+                L.control.layers(
+                    { "Satelita": satellite, "Mapa": streets },
+                    null,
+                    { position: "topright" }
+                ).addTo(map);
+
+                const line = L.polyline(latLngs, {
+                    color: "#f4f1eb",
+                    weight: 4,
+                    opacity: 0.95
+                }).addTo(map);
+                map.fitBounds(line.getBounds(), { padding: [28, 28] });
+                setTimeout(function () {
+                    map.invalidateSize();
+                }, 50);
+
+                return fetch("/gpx/" + trail.id + "-waypoints.json")
+                    .then(function (response) {
+                        return response.ok ? response.json() : [];
+                    })
+                    .then(function (waypoints) {
+                        addTrailWaypoints(map, waypoints);
+                    })
+                    .catch(function () {
+                        // trasa bez podpisów punktów
+                    });
+            })
+            .catch(function () {
+                mapEl.hidden = true;
+                if (status) {
+                    status.hidden = false;
+                    status.textContent = "Brak mapy dla tego szlaku.";
+                }
+            });
+    }
+
+    function addTrailWaypoints(map, waypoints) {
+        if (!Array.isArray(waypoints) || !waypoints.length) {
+            return;
+        }
+        waypoints.forEach(function (point) {
+            const label = point.n + ". " + point.name;
+            const icon = L.divIcon({
+                className: "trail-waypoint",
+                html: '<span class="trail-waypoint-dot">' + escapeHtml(String(point.n)) + "</span>"
+                    + '<span class="trail-waypoint-label">' + escapeHtml(label) + "</span>",
+                iconSize: [36, 28],
+                iconAnchor: [18, 14]
+            });
+            L.marker([point.lat, point.lon], { icon: icon })
+                .addTo(map)
+                .bindTooltip(label + (point.ele ? " · " + point.ele + " m" : ""), {
+                    direction: "top",
+                    offset: [0, -12]
+                });
+        });
+    }
+
+    function parseGpxTrack(gpxText) {
+        const doc = new DOMParser().parseFromString(gpxText, "application/xml");
+        const nodes = doc.querySelectorAll("trkpt");
+        const points = [];
+        nodes.forEach(function (node) {
+            const lat = Number(node.getAttribute("lat"));
+            const lon = Number(node.getAttribute("lon"));
+            if (Number.isFinite(lat) && Number.isFinite(lon)) {
+                points.push([lat, lon]);
+            }
+        });
+        if (points.length > 800) {
+            const step = Math.ceil(points.length / 800);
+            return points.filter(function (_point, index) {
+                return index % step === 0 || index === points.length - 1;
+            });
+        }
+        return points;
     }
 
     function showMissing() {

@@ -49,6 +49,8 @@ public class SecurityConfig {
 								"/photos.js",
 								"/auth.js",
 								"/images/**",
+								"/gpx/**",
+								"/vendor/**",
 								"/uploads/**",
 								"/admin-media.html",
 								"/admin-media.css",

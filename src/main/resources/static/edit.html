@@ -51,10 +51,6 @@
                 <input name="condition" type="number" required min="1" max="5" step="0.5">
             </label>
         </div>
-        <label>
-            Link do mapy
-            <input name="mapUrl" type="url" maxlength="300" placeholder="https://mapa-turystyczna.pl/route/...">
-        </label>
         <p id="form-error" class="error" hidden>Nie udało się zapisać zmian. Sprawdź pola: skale od 1 do 5, dystans od 0 do 50.</p>
         <button type="submit">Zapisz zmiany</button>
     </form>
@@ -83,7 +79,6 @@
             form.elements.technicalDifficulty.value = trail.technicalDifficulty;
             form.elements.exposure.value = trail.exposure;
             form.elements.condition.value = trail.condition;
-            form.elements.mapUrl.value = trail.mapUrl || "";
             form.querySelector(".loading").remove();
         })
         .catch(function () {
@@ -94,7 +89,6 @@
         event.preventDefault();
         error.hidden = true;
         const data = new FormData(form);
-        const mapUrl = String(data.get("mapUrl") || "").trim();
         const description = String(data.get("description") || "").trim();
         fetch("/api/trails/" + id, {
             method: "PUT",
@@ -106,7 +100,6 @@
                 technicalDifficulty: Number(data.get("technicalDifficulty")),
                 exposure: Number(data.get("exposure")),
                 condition: Number(data.get("condition")),
-                mapUrl: mapUrl || null,
                 description: description || null
             })
         })

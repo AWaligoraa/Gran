@@ -1,0 +1,23 @@
+[
+  {
+    "n": "1/4",
+    "name": "Kuźnice",
+    "lat": 49.269497,
+    "lon": 19.980521,
+    "ele": 1025
+  },
+  {
+    "n": 2,
+    "name": "Hala Gąsienicowa",
+    "lat": 49.241654,
+    "lon": 20.007477,
+    "ele": 1516
+  },
+  {
+    "n": 3,
+    "name": "Czarny Staw Gąsienicowy",
+    "lat": 49.232708,
+    "lon": 20.014626,
+    "ele": 1628
+  }
+]
