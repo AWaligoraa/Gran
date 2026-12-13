@@ -1,4 +1,4 @@
-package pl.gran.gran.trail;
+package pl.gran.gran.dto;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;

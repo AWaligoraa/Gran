@@ -1,37 +1,36 @@
-package pl.gran.gran.trail;
+package pl.gran.gran.service;
 
-import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-@RestController
-public class CruxController {
+import pl.gran.gran.dto.NewCrux;
+import pl.gran.gran.model.Crux;
+import pl.gran.gran.model.Trail;
+import pl.gran.gran.repository.CruxRepository;
+import pl.gran.gran.repository.TrailRepository;
+import pl.gran.gran.util.YoutubeIds;
+
+@Service
+public class CruxService {
 
 	private final CruxRepository cruxRepository;
 	private final TrailRepository trailRepository;
 
-	public CruxController(CruxRepository cruxRepository, TrailRepository trailRepository) {
+	public CruxService(CruxRepository cruxRepository, TrailRepository trailRepository) {
 		this.cruxRepository = cruxRepository;
 		this.trailRepository = trailRepository;
 	}
 
-	@GetMapping("/api/cruxes/{cruxId}")
-	public Crux findById(@PathVariable Long cruxId) {
+	@Transactional(readOnly = true)
+	public Crux findById(Long cruxId) {
 		return cruxRepository.findById(cruxId)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 	}
 
-	@PostMapping("/api/trails/{trailId}/cruxes")
-	@ResponseStatus(HttpStatus.CREATED)
-	public Crux create(@PathVariable Long trailId, @Valid @RequestBody NewCrux request) {
+	@Transactional
+	public Crux create(Long trailId, NewCrux request) {
 		Trail trail = trailRepository.findById(trailId)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 		int position = request.position() != null ? request.position() : nextPosition(trailId);
@@ -46,10 +45,9 @@ public class CruxController {
 				clip.youtubeEnd()));
 	}
 
-	@PutMapping("/api/cruxes/{cruxId}")
-	public Crux update(@PathVariable Long cruxId, @Valid @RequestBody NewCrux request) {
-		Crux crux = cruxRepository.findById(cruxId)
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+	@Transactional
+	public Crux update(Long cruxId, NewCrux request) {
+		Crux crux = findById(cruxId);
 		int position = request.position() != null ? request.position() : crux.getPosition();
 		Clip clip = clipFrom(request);
 		crux.update(
@@ -62,9 +60,8 @@ public class CruxController {
 		return cruxRepository.save(crux);
 	}
 
-	@DeleteMapping("/api/cruxes/{cruxId}")
-	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void delete(@PathVariable Long cruxId) {
+	@Transactional
+	public void delete(Long cruxId) {
 		if (!cruxRepository.existsById(cruxId)) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
 		}
@@ -98,5 +95,4 @@ public class CruxController {
 
 	private record Clip(String youtubeId, Integer youtubeStart, Integer youtubeEnd) {
 	}
-
 }

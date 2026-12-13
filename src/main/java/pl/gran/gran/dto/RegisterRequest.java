@@ -1,4 +1,4 @@
-package pl.gran.gran.user;
+package pl.gran.gran.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

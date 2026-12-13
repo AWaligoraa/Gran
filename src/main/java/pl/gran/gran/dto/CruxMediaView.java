@@ -1,6 +1,8 @@
-package pl.gran.gran.trail;
+package pl.gran.gran.dto;
 
 import java.time.Instant;
+
+import pl.gran.gran.model.CruxMedia;
 
 public record CruxMediaView(
 		Long id,
@@ -15,7 +17,7 @@ public record CruxMediaView(
 		String submittedBy,
 		Instant createdAt) {
 
-	static CruxMediaView of(CruxMedia media) {
+	public static CruxMediaView of(CruxMedia media) {
 		String photoUrl = media.getPhotoPath() == null
 				? null
 				: "/uploads/crux-media/" + media.getPhotoPath();

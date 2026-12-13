@@ -1,9 +1,13 @@
-package pl.gran.gran.user;
+package pl.gran.gran.service;
 
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+
+import pl.gran.gran.model.AppUser;
+import pl.gran.gran.model.Role;
+import pl.gran.gran.repository.AppUserRepository;
 
 @Component
 public class UserDataSeeder implements ApplicationRunner {

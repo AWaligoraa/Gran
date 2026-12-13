@@ -1,4 +1,4 @@
-package pl.gran.gran.user;
+package pl.gran.gran.model;
 
 public enum Role {
 	USER,

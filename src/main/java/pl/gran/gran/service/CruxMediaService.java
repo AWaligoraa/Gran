@@ -1,4 +1,4 @@
-package pl.gran.gran.trail;
+package pl.gran.gran.service;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -11,20 +11,22 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import pl.gran.gran.config.UploadProperties;
+import pl.gran.gran.dto.CruxMediaView;
+import pl.gran.gran.model.Crux;
+import pl.gran.gran.model.CruxMedia;
+import pl.gran.gran.model.MediaStatus;
+import pl.gran.gran.repository.CruxMediaRepository;
+import pl.gran.gran.repository.CruxRepository;
+import pl.gran.gran.util.YoutubeIds;
 
-@RestController
-public class CruxMediaController {
+@Service
+public class CruxMediaService {
 
 	private static final long MAX_BYTES = 5 * 1024 * 1024;
 	private static final Set<String> ALLOWED_TYPES = Set.of(
@@ -36,7 +38,7 @@ public class CruxMediaController {
 	private final CruxMediaRepository cruxMediaRepository;
 	private final UploadProperties uploadProperties;
 
-	public CruxMediaController(
+	public CruxMediaService(
 			CruxRepository cruxRepository,
 			CruxMediaRepository cruxMediaRepository,
 			UploadProperties uploadProperties) {
@@ -45,9 +47,8 @@ public class CruxMediaController {
 		this.uploadProperties = uploadProperties;
 	}
 
-	@GetMapping("/api/cruxes/{cruxId}/media")
 	@Transactional(readOnly = true)
-	public List<CruxMediaView> approved(@PathVariable Long cruxId) {
+	public List<CruxMediaView> approved(Long cruxId) {
 		if (!cruxRepository.existsById(cruxId)) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND);
 		}
@@ -58,16 +59,14 @@ public class CruxMediaController {
 				.toList();
 	}
 
-	@PostMapping(path = "/api/cruxes/{cruxId}/media", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-	@ResponseStatus(HttpStatus.CREATED)
 	@Transactional
 	public CruxMediaView submit(
-			@PathVariable Long cruxId,
-			@RequestParam(value = "photo", required = false) MultipartFile photo,
-			@RequestParam(value = "caption", required = false) String caption,
-			@RequestParam(value = "youtubeId", required = false) String youtubeId,
-			@RequestParam(value = "youtubeStart", required = false) Integer youtubeStart,
-			@RequestParam(value = "youtubeEnd", required = false) Integer youtubeEnd,
+			Long cruxId,
+			MultipartFile photo,
+			String caption,
+			String youtubeId,
+			Integer youtubeStart,
+			Integer youtubeEnd,
 			Authentication authentication) {
 		if (authentication == null || !authentication.isAuthenticated()) {
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
@@ -113,12 +112,6 @@ public class CruxMediaController {
 		return CruxMediaView.of(cruxMediaRepository.save(media));
 	}
 
-	private static boolean isAdmin(Authentication authentication) {
-		return authentication.getAuthorities().stream()
-				.anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
-	}
-
-	@GetMapping("/api/admin/crux-media/pending")
 	@Transactional(readOnly = true)
 	public List<CruxMediaView> pending() {
 		return cruxMediaRepository.findByStatusOrderByCreatedAtAsc(MediaStatus.PENDING).stream()
@@ -126,22 +119,25 @@ public class CruxMediaController {
 				.toList();
 	}
 
-	@PostMapping("/api/admin/crux-media/{id}/approve")
 	@Transactional
-	public CruxMediaView approve(@PathVariable Long id) {
+	public CruxMediaView approve(Long id) {
 		CruxMedia media = cruxMediaRepository.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 		media.approve();
 		return CruxMediaView.of(media);
 	}
 
-	@PostMapping("/api/admin/crux-media/{id}/reject")
 	@Transactional
-	public CruxMediaView reject(@PathVariable Long id) {
+	public CruxMediaView reject(Long id) {
 		CruxMedia media = cruxMediaRepository.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 		media.reject();
 		return CruxMediaView.of(media);
+	}
+
+	private static boolean isAdmin(Authentication authentication) {
+		return authentication.getAuthorities().stream()
+				.anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
 	}
 
 	private String storePhoto(MultipartFile photo) {

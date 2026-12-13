@@ -1,4 +1,4 @@
-package pl.gran.gran.trail;
+package pl.gran.gran.model;
 
 public enum MediaStatus {
 	PENDING,

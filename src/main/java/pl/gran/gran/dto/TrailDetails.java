@@ -1,6 +1,9 @@
-package pl.gran.gran.trail;
+package pl.gran.gran.dto;
 
 import java.util.List;
+
+import pl.gran.gran.model.Crux;
+import pl.gran.gran.model.Trail;
 
 public record TrailDetails(
 		Long id,
@@ -14,7 +17,7 @@ public record TrailDetails(
 		String description,
 		List<Crux> cruxes) {
 
-	static TrailDetails of(Trail trail, List<Crux> cruxes) {
+	public static TrailDetails of(Trail trail, List<Crux> cruxes) {
 		return new TrailDetails(
 				trail.getId(),
 				trail.getName(),
